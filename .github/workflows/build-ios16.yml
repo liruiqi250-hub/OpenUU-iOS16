@@ -95,9 +95,9 @@ jobs:
           test "$(plutil -extract MinimumOSVersion raw "$plist")" = 16.2
           test "$(plutil -extract CFBundleVersion raw "$plist")" = 906
           bin="$app/$(plutil -extract CFBundleExecutable raw "$plist")"
-          xcrun lipo -verify_arch arm64 "$bin"
+          xcrun lipo "$bin" -verify_arch arm64
           xcrun vtool -arch arm64 -show-build "$bin" | tee build/device-platform.txt
-          grep -Eq 'platform[[:space:]]+IOS[[:space:]]*$' build/device-platform.txt
+          grep -Eiq 'platform[[:space:]]+(ios|2)[[:space:]]*$' build/device-platform.txt
           grep -Eq 'minos[[:space:]]+16\.2(\.0)?[[:space:]]*$' build/device-platform.txt
           cd build/ios16
           zip -qry ../OpenUU-0.9.5-906-iOS16.2-arm64.ipa Payload
