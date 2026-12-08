@@ -32,6 +32,7 @@
 		B56F5DE331671B0BB7E2A0AC /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 603CCFC9A8F02DF2CAAE1D29 /* AVFoundation.framework */; };
 		C592762E398BE2210232A9DB /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A4C42A845DA60611B762F944 /* AudioToolbox.framework */; };
 		6A4BC17E305FA2C487B0B3B1 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2764245D9BE180B6C4638433 /* CoreMedia.framework */; };
+		99159B5D0CBAD33EB238305B /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4BE518F38410DC03EB560B2A /* Network.framework */; };
 		F5388E14546F775C8DDBC417 /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ADDC51C5CE415E3A93EFD09C /* VideoToolbox.framework */; };
 		93858CF0F053C86BCF4F7023 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E15AB25BC8F1374D38CCF85F /* Security.framework */; };
 		A383CE73A2D10F5852666A13 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 69F4B1A4D23EBE5690C49BC5 /* SystemConfiguration.framework */; };
@@ -55,6 +56,7 @@
 		603CCFC9A8F02DF2CAAE1D29 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		A4C42A845DA60611B762F944 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		2764245D9BE180B6C4638433 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		4BE518F38410DC03EB560B2A /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
 		ADDC51C5CE415E3A93EFD09C /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
 		E15AB25BC8F1374D38CCF85F /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		69F4B1A4D23EBE5690C49BC5 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
@@ -88,6 +90,7 @@
 				B56F5DE331671B0BB7E2A0AC /* AVFoundation.framework in Frameworks */,
 				C592762E398BE2210232A9DB /* AudioToolbox.framework in Frameworks */,
 				6A4BC17E305FA2C487B0B3B1 /* CoreMedia.framework in Frameworks */,
+				99159B5D0CBAD33EB238305B /* Network.framework in Frameworks */,
 				F5388E14546F775C8DDBC417 /* VideoToolbox.framework in Frameworks */,
 				93858CF0F053C86BCF4F7023 /* Security.framework in Frameworks */,
 				A383CE73A2D10F5852666A13 /* SystemConfiguration.framework in Frameworks */,
@@ -150,6 +153,7 @@
 				603CCFC9A8F02DF2CAAE1D29 /* AVFoundation.framework */,
 				A4C42A845DA60611B762F944 /* AudioToolbox.framework */,
 				2764245D9BE180B6C4638433 /* CoreMedia.framework */,
+				4BE518F38410DC03EB560B2A /* Network.framework */,
 				ADDC51C5CE415E3A93EFD09C /* VideoToolbox.framework */,
 				E15AB25BC8F1374D38CCF85F /* Security.framework */,
 				69F4B1A4D23EBE5690C49BC5 /* SystemConfiguration.framework */,

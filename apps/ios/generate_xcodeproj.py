@@ -60,6 +60,7 @@ def generate() -> None:
         "AVFoundation.framework",
         "AudioToolbox.framework",
         "CoreMedia.framework",
+        "Network.framework",
         "VideoToolbox.framework",
         "Security.framework",
         "SystemConfiguration.framework",
