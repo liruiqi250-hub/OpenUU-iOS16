@@ -25,7 +25,7 @@ for arg in "$@"; do
   esac
 done
 
-export IPHONEOS_DEPLOYMENT_TARGET=17.0
+export IPHONEOS_DEPLOYMENT_TARGET=16.2
 
 IOS_DIR="$ROOT_DIR/apps/ios"
 FRAMEWORKS_DIR="$IOS_DIR/Frameworks"

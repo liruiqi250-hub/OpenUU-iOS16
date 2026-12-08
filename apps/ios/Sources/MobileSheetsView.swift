@@ -137,7 +137,7 @@ struct DeviceEditorSheet: View {
                         .font(.system(.body, design: .monospaced))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .onChange(of: target) { _, newVal in
+                        .onChange(of: target) { newVal in
                             let formatted = DeviceCodeFormatter.formatInput(newVal)
                             if formatted != newVal { target = formatted }
                         }
@@ -325,7 +325,7 @@ struct SettingsLogsSheet: View {
                             Text(mode.fullLabel).tag(mode)
                         }
                     }
-                    .onChange(of: viewModel.videoFitMode) { _, newMode in
+                    .onChange(of: viewModel.videoFitMode) { newMode in
                         viewModel.videoRenderer.setVideoFitMode(newMode)
                     }
                     Toggle(L10n.t("settings.pin_tabbar"), isOn: $viewModel.pinLandscapeTabBar)

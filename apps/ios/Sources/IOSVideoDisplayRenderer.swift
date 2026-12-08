@@ -33,9 +33,11 @@ struct VideoStreamTelemetry: Sendable, Equatable {
 /// Hardware-accelerated H.264 / HEVC Annex-B -> AVCC/HVCC video renderer backed by
 /// `AVSampleBufferDisplayLayer` + Client-clock `CMTimebase` VSync micro-pacer.
 final class IOSVideoDisplayRenderer: @unchecked Sendable {
-    let displayLayer = AVSampleBufferDisplayLayer()
+    let displayLayer: AVSampleBufferDisplayLayer
 
-    private nonisolated(unsafe) var sbRenderer: AVSampleBufferVideoRenderer?
+    // Invoked only on renderQueue. On iOS 16, presentation goes through the main-thread layer.
+    private let enqueueFrame: @Sendable (CMSampleBuffer, Bool) -> Bool
+    private let flushFrames: @Sendable (_ removeImage: Bool) -> Void
     private nonisolated(unsafe) var controlTimebase: CMTimebase?
     private let renderQueue = DispatchQueue(label: "ren.onekb.openuu.render", qos: .userInteractive)
     private let pendingLock = NSLock()
@@ -70,6 +72,44 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
 
     @MainActor
     init() {
+        let layer = AVSampleBufferDisplayLayer()
+        displayLayer = layer
+        if #available(iOS 17.0, *) {
+            nonisolated(unsafe) let renderer = layer.sampleBufferRenderer
+            enqueueFrame = { sample, shouldFlush in
+                let failed = renderer.status == .failed
+                if failed || shouldFlush { renderer.flush() }
+                renderer.enqueue(sample)
+                return failed
+            }
+            flushFrames = { removeImage in
+                if removeImage {
+                    renderer.flush(removingDisplayedImage: true, completionHandler: nil)
+                } else {
+                    renderer.flush()
+                }
+            }
+        } else {
+            enqueueFrame = { sample, shouldFlush in
+                // Submit synchronously to preserve ordering and bound pending frames.
+                nonisolated(unsafe) let frame = sample
+                return DispatchQueue.main.sync {
+                    let failed = layer.status == .failed
+                    if failed || shouldFlush { layer.flush() }
+                    layer.enqueue(frame)
+                    return failed
+                }
+            }
+            flushFrames = { removeImage in
+                DispatchQueue.main.sync {
+                    if removeImage {
+                        layer.flushAndRemoveImage()
+                    } else {
+                        layer.flush()
+                    }
+                }
+            }
+        }
         displayLayer.videoGravity = .resizeAspect
         displayLayer.backgroundColor = UIColor.clear.cgColor
         displayLayer.minificationFilter = .trilinear
@@ -84,7 +124,6 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
         if let tb = controlTimebase {
             displayLayer.controlTimebase = tb
         }
-        sbRenderer = displayLayer.sampleBufferRenderer
     }
 
     private func setupClientClockTimebase() {
@@ -109,13 +148,11 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
             displayLayer.videoGravity = (videoFitMode == .fill) ? .resizeAspectFill : .resizeAspect
         }
         displayLayer.backgroundColor = UIColor.clear.cgColor
-        nonisolated(unsafe) let renderer = displayLayer.sampleBufferRenderer
         if let tb = controlTimebase {
             displayLayer.controlTimebase = tb
         }
         renderQueue.async { [weak self] in
             guard let self else { return }
-            self.sbRenderer = renderer
             if !self.cachedGopPackets.isEmpty {
                 self.lastScheduledPTS = 0
                 let snapshot = self.cachedGopPackets
@@ -179,7 +216,7 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
             if needResync {
                 waitingForKeyframeAfterDrop = true
                 lastScheduledPTS = 0
-                sbRenderer?.flush()
+                flushFrames(false)
                 maybeRequestKeyframe(now: CFAbsoluteTimeGetCurrent())
             }
             guard let pkt = next else { break }
@@ -195,7 +232,11 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
 
     @MainActor
     func flushAndRemoveImage() {
-        displayLayer.sampleBufferRenderer.flush(removingDisplayedImage: true, completionHandler: nil)
+        if #available(iOS 17.0, *) {
+            displayLayer.sampleBufferRenderer.flush(removingDisplayedImage: true, completionHandler: nil)
+        } else {
+            displayLayer.flushAndRemoveImage()
+        }
         resetStream(resetDecodedCounter: true)
     }
 
@@ -225,12 +266,7 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
             if resetDecodedCounter {
                 self.decodedFramesTotal = 0
             }
-            if let renderer = self.sbRenderer {
-                renderer.flush(removingDisplayedImage: true, completionHandler: nil)
-            }
-        }
-        DispatchQueue.main.async { [weak self] in
-            self?.displayLayer.sampleBufferRenderer.flush(removingDisplayedImage: true, completionHandler: nil)
+            self.flushFrames(true)
         }
     }
 
@@ -408,14 +444,9 @@ final class IOSVideoDisplayRenderer: @unchecked Sendable {
             )
         }
 
-        guard let renderer = sbRenderer else { return }
-        if renderer.status == .failed {
-            renderer.flush()
+        if enqueueFrame(sampleBuffer, shouldFlushBeforeEnqueue) {
             maybeRequestKeyframe(now: startTime)
-        } else if shouldFlushBeforeEnqueue {
-            renderer.flush()
         }
-        renderer.enqueue(sampleBuffer)
 
         let wasZero = (decodedFramesTotal == 0)
         decodedFramesTotal += 1

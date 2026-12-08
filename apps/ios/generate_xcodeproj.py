@@ -306,7 +306,7 @@ def generate() -> None:
 \t\t\t\tCLANG_ENABLE_MODULES = YES;
 \t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;
 \t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;
-\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;
+\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 16.2;
 \t\t\t\tSDKROOT = iphoneos;
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tSWIFT_VERSION = 6.0;"""
@@ -341,7 +341,7 @@ def generate() -> None:
 
     target_common = """\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 905;
+\t\t\t\tCURRENT_PROJECT_VERSION = 906;
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tFRAMEWORK_SEARCH_PATHS = (
 \t\t\t\t\t"$(inherited)",
@@ -349,7 +349,7 @@ def generate() -> None:
 \t\t\t\t);
 \t\t\t\tGENERATE_INFOPLIST_FILE = NO;
 \t\t\t\tINFOPLIST_FILE = Info.plist;
-\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;
+\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 16.2;
 \t\t\t\tLD_RUNPATH_SEARCH_PATHS = (
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",

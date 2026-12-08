@@ -94,7 +94,7 @@ struct MobileMainView: View {
             .onAppear {
                 viewModel.updateViewportGeometry(size: geo.size, isImmersiveFullscreen: isImmersive)
             }
-            .onChange(of: geo.size) { _, newSize in
+            .onChange(of: geo.size) { newSize in
                 let landscapeNow = newSize.width > newSize.height
                 let immersiveNow = isShowingRemote
                     && !viewModel.showAppLauncher
@@ -102,7 +102,7 @@ struct MobileMainView: View {
                     && (landscapeNow || viewModel.manualFullscreen)
                 viewModel.updateViewportGeometry(size: newSize, isImmersiveFullscreen: immersiveNow)
             }
-            .onChange(of: isImmersive) { _, newVal in
+            .onChange(of: isImmersive) { newVal in
                 viewModel.updateViewportGeometry(size: geo.size, isImmersiveFullscreen: newVal)
             }
             .onOpenURL { url in
@@ -120,7 +120,7 @@ struct MobileMainView: View {
             .sheet(isPresented: $viewModel.updater.showingUpdateSheet) {
                 MobileUpdateSheet(updater: viewModel.updater)
             }
-            .onChange(of: viewModel.updater.showingUpdateSheet) { _, showing in
+            .onChange(of: viewModel.updater.showingUpdateSheet) { showing in
                 if showing && showGlobalSettingsSheet {
                     showGlobalSettingsSheet = false
                 }
@@ -834,7 +834,7 @@ struct HostsHomeView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)
-                        .onChange(of: viewModel.targetInput) { _, newVal in
+                        .onChange(of: viewModel.targetInput) { newVal in
                             let formatted = DeviceCodeFormatter.formatInput(newVal)
                             if formatted != newVal {
                                 viewModel.targetInput = formatted

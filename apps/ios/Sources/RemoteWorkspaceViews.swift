@@ -264,13 +264,13 @@ struct RemoteWorkspaceContainer: View {
                             .onAppear {
                                 viewModel.reportCanvasViewport(size: canvasGeo.size, isKeyboardOpen: kbOpen)
                             }
-                            .onChange(of: canvasGeo.size) { _, newSize in
+                            .onChange(of: canvasGeo.size) { newSize in
                                 viewModel.reportCanvasViewport(
                                     size: newSize,
                                     isKeyboardOpen: showKeyboardDock || isIMEEditing || imeRequested
                                 )
                             }
-                            .onChange(of: kbOpen) { _, nowOpen in
+                            .onChange(of: kbOpen) { nowOpen in
                                 viewModel.reportCanvasViewport(size: canvasGeo.size, isKeyboardOpen: nowOpen)
                             }
                     }
@@ -431,7 +431,7 @@ struct RemoteWorkspaceContainer: View {
         .background(isImmersive ? Color.black : OpenUUTheme.background)
         .animation(.easeOut(duration: 0.2), value: overlayTabStripVisible)
         .animation(.easeOut(duration: 0.2), value: viewModel.windowSwitchNotice)
-        .onChange(of: viewModel.proactiveTabRevealTick) { _, tick in
+        .onChange(of: viewModel.proactiveTabRevealTick) { tick in
             guard tick > 0, isImmersive, !viewModel.pinLandscapeTabBar else { return }
             tabRevealTask?.cancel()
             withAnimation(.easeOut(duration: 0.2)) {
@@ -448,7 +448,7 @@ struct RemoteWorkspaceContainer: View {
                 }
             }
         }
-        .onChange(of: isImmersive) { _, immersive in
+        .onChange(of: isImmersive) { immersive in
             if !immersive {
                 manualTabStripRevealed = false
                 tabStripAutoRevealed = false
@@ -869,7 +869,7 @@ private struct MobileBottomInputDock: View {
                 )
 
                 dockPillButton(
-                    icon: isAdaptiveLayout ? "arrow.up.left.and.arrow.down.right.square.fill" : "macwindow",
+                    icon: isAdaptiveLayout ? RemoteWindowLayoutMode.adaptiveSymbol(filled: true) : "macwindow",
                     title: isAdaptiveLayout ? L10n.t("layout.adaptive_short") : L10n.t("layout.preserve_short"),
                     active: isAdaptiveLayout,
                     enabled: canFitLayout,
@@ -1099,7 +1099,7 @@ private struct WindowTabStrip: View {
 
                     Button(action: onToggleLayoutMode) {
                         HStack(spacing: 3.5) {
-                            Image(systemName: isAdaptiveLayout ? "arrow.up.left.and.arrow.down.right.square.fill" : "macwindow")
+                            Image(systemName: isAdaptiveLayout ? RemoteWindowLayoutMode.adaptiveSymbol(filled: true) : "macwindow")
                                 .font(.system(size: 11, weight: .medium))
                             Text(isAdaptiveLayout ? L10n.t("layout.adaptive_short") : L10n.t("layout.preserve_short"))
                                 .font(.system(size: 11, weight: .medium))
@@ -1406,7 +1406,7 @@ private struct RemoteAppLauncherView: View {
                                 .foregroundStyle(OpenUUTheme.textPrimary)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                                .onChange(of: searchText) { _, newVal in
+                                .onChange(of: searchText) { newVal in
                                     if !newVal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         viewModel.requestAllInstalledAppsIfNeeded()
                                     }
@@ -2160,7 +2160,7 @@ private struct SessionControlSheet: View {
                         Text(VideoFitMode.fill.fullLabel).tag(VideoFitMode.fill)
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: viewModel.videoFitMode) { _, mode in
+                    .onChange(of: viewModel.videoFitMode) { mode in
                         viewModel.videoRenderer.setVideoFitMode(mode)
                     }
                 }

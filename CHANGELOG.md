@@ -4,6 +4,16 @@ This file tracks key updates for each OpenUU release and stays in sync with GitH
 
 本文件记录 OpenUU 各版本的核心更新内容，并与 GitHub Releases 发布说明保持同步。自 `v0.7.15` 起，所有发布说明均同步提供**英文**与**简体中文**版本。
 
+## iOS 16.2 compatibility build / iOS 16.2 兼容构建 · 0.9.5 (906)
+
+### English
+
+- Adds SwiftUI and AVFoundation fallbacks on iOS 16.2. The iOS app and Rust core share a 16.2 deployment target.
+
+### 简体中文
+
+- 为 iOS 16.2 适配界面状态更新和视频显示。iOS 应用与 Rust 核心统一使用 16.2 部署目标。
+
 ## [v0.9.5] - 2026-12-08
 
 ### English

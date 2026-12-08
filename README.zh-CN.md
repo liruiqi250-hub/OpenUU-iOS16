@@ -8,6 +8,8 @@
   <a href="./README.md">English</a> · <b>简体中文</b> · <a href="https://openuu.1kb.ren">官网</a>
 </p>
 
+**iOS 16.2 兼容构建。** 此分支基于 OpenUU v0.9.5，构建号 906，适配运行 iOS 16.2 的 arm64 iPhone。手动运行 GitHub Actions 工作流可生成未签名的真机 IPA，并校验安装包和可执行文件中的最低系统版本。上游官方 iOS 安装包要求 iOS 17 或更高版本。
+
 <p align="center">
   <b>免费开源的远程控制工具：可以把另一台电脑上的单个软件，作为一个真正的窗口放到你的屏幕上。</b>
 </p>

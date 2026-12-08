@@ -8,6 +8,8 @@
   <b>English</b> · <a href="./README.zh-CN.md">简体中文</a> · <a href="https://openuu.1kb.ren">Website</a>
 </p>
 
+**iOS 16.2 compatibility build.** This fork targets iOS 16.2 on arm64 iPhones, based on OpenUU v0.9.5 (local build 906). The manual GitHub Actions workflow builds an unsigned device IPA and verifies the minimum OS in the bundle and executable. Upstream iOS releases require iOS 17 or later.
+
 <p align="center">
   <b>Free, open-source remote desktop that can put a single app from another computer on your screen as a real window.</b>
 </p>

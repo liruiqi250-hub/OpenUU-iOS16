@@ -56,8 +56,15 @@ enum RemoteWindowLayoutMode: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .preserve: return "macwindow"
-        case .snugAdaptive: return "arrow.up.left.and.arrow.down.right.square"
+        case .snugAdaptive: return Self.adaptiveSymbol(filled: false)
         }
+    }
+
+    static func adaptiveSymbol(filled: Bool) -> String {
+        if #available(iOS 17.0, *) {
+            return filled ? "arrow.up.left.and.arrow.down.right.square.fill" : "arrow.up.left.and.arrow.down.right.square"
+        }
+        return "arrow.up.left.and.arrow.down.right"
     }
 }
 

@@ -3,6 +3,15 @@ import Foundation
 import SwiftUI
 import UIKit
 
+private extension ContentTransition {
+    static func latency(milliseconds: Int) -> Self {
+        if #available(iOS 17.0, *) {
+            return .numericText(value: Double(milliseconds))
+        }
+        return .numericText()
+    }
+}
+
 enum MobileAppVersion {
     static let fallback = "0.9.5"
     /// Non-empty prerelease identifier marks a Beta build and renders the BETA badge.
@@ -606,7 +615,7 @@ struct MobileMirrorSpeedTestStrip: View {
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(OpenUUTheme.liveDot.opacity(0.14), in: Capsule())
-                            .contentTransition(.numericText(value: Double(ms)))
+                            .contentTransition(.latency(milliseconds: ms))
                     }
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
                 }
@@ -674,7 +683,7 @@ private struct MobileMirrorPulseDot: View {
             .frame(width: 7, height: 7)
             .opacity(pulsing && dim ? 0.3 : 1)
             .onAppear { restart() }
-            .onChange(of: pulsing) { restart() }
+            .onChange(of: pulsing) { _ in restart() }
     }
 
     private func restart() {
@@ -755,7 +764,7 @@ private struct MobileMirrorRow: View {
             Text(L10n.f("upd.mirror.ms", ms))
                 .font(.system(size: 11.5, weight: isFastest ? .semibold : .regular, design: .monospaced))
                 .foregroundStyle(isFastest ? OpenUUTheme.liveDot : OpenUUTheme.textSecondary)
-                .contentTransition(.numericText(value: Double(ms)))
+                .contentTransition(.latency(milliseconds: ms))
         case .outpaced:
             Text(L10n.t("upd.mirror.outpaced"))
                 .font(.system(size: 11.5))
