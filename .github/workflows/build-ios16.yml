@@ -1,0 +1,50 @@
+name: OpenUU for iOS 16.2
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare iOS toolchains
+        run: |
+          set -euo pipefail
+          uname -m
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          rustup update stable
+          rustup default stable
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - name: Compile OpenUU
+        run: bash scripts/build-ios.sh
+      - name: Verify the device build and package the IPA
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios16/Payload
+          app=build/ios16/Payload/OpenUUMobile.app
+          ditto build/OpenUUMobile-iOS.app "$app"
+          plist="$app/Info.plist"
+          test "$(plutil -extract MinimumOSVersion raw "$plist")" = 16.2
+          test "$(plutil -extract CFBundleVersion raw "$plist")" = 906
+          bin="$app/$(plutil -extract CFBundleExecutable raw "$plist")"
+          xcrun lipo -verify_arch arm64 "$bin"
+          xcrun vtool -arch arm64 -show-build "$bin" | tee build/device-platform.txt
+          grep -Eq 'platform[[:space:]]+IOS[[:space:]]*$' build/device-platform.txt
+          grep -Eq 'minos[[:space:]]+16\.2(\.0)?[[:space:]]*$' build/device-platform.txt
+          cd build/ios16
+          zip -qry ../OpenUU-0.9.5-906-iOS16.2-arm64.ipa Payload
+          cd ..
+          unzip -tq OpenUU-0.9.5-906-iOS16.2-arm64.ipa
+          shasum -a 256 OpenUU-0.9.5-906-iOS16.2-arm64.ipa > SHA256SUMS.txt
+      - name: Upload the unsigned device IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenUU-iOS16.2-arm64
+          path: |
+            build/OpenUU-0.9.5-906-iOS16.2-arm64.ipa
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
