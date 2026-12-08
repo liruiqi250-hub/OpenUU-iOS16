@@ -1135,11 +1135,9 @@ final class MobileSessionViewModel: ObservableObject {
         selectedTab = .remote
         if selectedWindowID == 0 && !normalWindows.isEmpty {
             userPausedAtLauncherBox.value = false
-            let chosen = windowHistory.last(where: { id in normalWindows.contains(where: { $0.window_id == id }) })
-                .flatMap { id in normalWindows.first(where: { $0.window_id == id }) }
-                ?? normalWindows.first(where: { $0.kind == 0 })
-                ?? normalWindows[0]
-            selectRemoteWindow(chosen.window_id)
+            let previousID = windowHistory.last { id in normalWindows.contains { $0.window_id == id } }
+            let defaultID: UInt32 = normalWindows.first(where: { $0.kind == 0 })?.window_id ?? normalWindows[0].window_id
+            selectRemoteWindow(previousID ?? defaultID)
         }
     }
 
@@ -2071,8 +2069,8 @@ final class MobileSessionViewModel: ObservableObject {
                     break
                 }
             }
-            let chosen = fallback ?? normals.first(where: { $0.kind == 0 }) ?? normals[0]
-            selectWindow(chosen.window_id)
+            let defaultID: UInt32 = normals.first(where: { $0.kind == 0 })?.window_id ?? normals[0].window_id
+            selectWindow(fallback?.window_id ?? defaultID)
         } else if normals.isEmpty && curSelected != 0 {
             userPausedAtLauncherBox.value = false
             activeWindowIDBox.value = 0

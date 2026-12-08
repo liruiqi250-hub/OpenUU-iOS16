@@ -17,9 +17,13 @@ jobs:
   build-ipa:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: '16.2'
+      DEVICE_LIB: target/aarch64-apple-ios/release/libopenuu_core.a
     steps:
       - uses: actions/checkout@v4
       - name: Prepare iOS toolchains
+        id: toolchain
         run: |
           set -euo pipefail
           uname -m
@@ -27,9 +31,60 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           rustup update stable
           rustup default stable
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-      - name: Compile OpenUU
-        run: bash scripts/build-ios.sh
+          rustup target add aarch64-apple-ios
+          fingerprint="$( { rustc -vV; xcodebuild -version; xcrun --sdk iphoneos --show-sdk-build-version; } | shasum -a 256 | cut -d' ' -f1 )"
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      - name: Stage the C interface and type-check Swift for iOS 16.2
+        run: |
+          set -euo pipefail
+          headers="$RUNNER_TEMP/openuu-ios-headers"
+          mkdir -p "$headers"
+          cp crates/openuu-core/include/openuu_core.h "$headers/"
+          cat > "$headers/module.modulemap" <<'EOF'
+          module COpenUUCore {
+              header "openuu_core.h"
+              export *
+          }
+          EOF
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          find apps/ios/Sources -name '*.swift' -exec xcrun --sdk iphoneos swiftc \
+            -typecheck -swift-version 6 -parse-as-library -module-name OpenUUMobile \
+            -sdk "$sdk" -target "arm64-apple-ios$IPHONEOS_DEPLOYMENT_TARGET" -I "$headers" {} +
+      - name: Restore the Rust device library
+        id: rust-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DEVICE_LIB }}
+          key: ios-device-v1-${{ env.IPHONEOS_DEPLOYMENT_TARGET }}-${{ steps.toolchain.outputs.fingerprint }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', '.cargo/**', 'crates/openuu-core/**', 'proto/**') }}
+      - name: Compile the Rust device library
+        if: steps.rust-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cargo build --locked -p openuu-core --release --target aarch64-apple-ios
+          test -s "$DEVICE_LIB"
+      - name: Save the Rust library before building Swift
+        if: steps.rust-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.DEVICE_LIB }}
+          key: ${{ steps.rust-cache.outputs.cache-primary-key }}
+      - name: Generate the device framework and Xcode project
+        run: |
+          set -euo pipefail
+          headers="$RUNNER_TEMP/openuu-ios-headers"
+          mkdir -p apps/ios/Frameworks
+          xcodebuild -create-xcframework -library "$PWD/$DEVICE_LIB" -headers "$headers" \
+            -output "$PWD/apps/ios/Frameworks/OpenUUCore.xcframework"
+          python3 apps/ios/generate_xcodeproj.py
+      - name: Build the unsigned device app
+        run: |
+          set -euo pipefail
+          derived="$RUNNER_TEMP/openuu-ios-derived"
+          xcodebuild -project apps/ios/OpenUUMobile.xcodeproj -scheme OpenUUMobile \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$derived" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+          mkdir -p build
+          ditto "$derived/Build/Products/Release-iphoneos/OpenUUMobile.app" build/OpenUUMobile-iOS.app
       - name: Verify the device build and package the IPA
         run: |
           set -euo pipefail
